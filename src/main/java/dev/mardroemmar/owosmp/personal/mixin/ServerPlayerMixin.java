@@ -3,6 +3,7 @@ package dev.mardroemmar.owosmp.personal.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.mardroemmar.owosmp.personal.PersonalBehaviorProxy;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.gamerules.GameRule;
@@ -10,7 +11,10 @@ import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -18,36 +22,64 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ServerPlayer.class)
 abstract class ServerPlayerMixin implements PersonalBehaviorProxy {
-  @Unique
-  private static final @NotNull String PERSONAL_PVP_ENABLED_KEY = "owosmp_personal_pvp_enabled";
+
+  @Unique private static final @NotNull String PERSONAL_PVP_ENABLED_KEY = "owosmp_personal_pvp";
 
   @Unique
   private static final @NotNull String PERSONAL_KEEP_INVENTORY_ENABLED_KEY =
-      "owosmp_personal_keep_inventory_enabled";
+      "owosmp_personal_keep_inventory";
 
-  @Unique private boolean personalPvpEnabled = false;
-  @Unique private boolean personalKeepInventoryEnabled = false;
+  @Shadow @Final private MinecraftServer server;
+
+  @Unique private @Nullable Boolean personalPvpEnabled;
+  @Unique private @Nullable Boolean personalKeepInventoryEnabled;
 
   @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
   private void readPersonalData(@NotNull ValueInput input, @NotNull CallbackInfo ci) {
-    this.personalPvpEnabled = input.getBooleanOr(PERSONAL_PVP_ENABLED_KEY, false);
+    this.personalPvpEnabled =
+        input.contains(PERSONAL_PVP_ENABLED_KEY)
+            ? input.getBooleanOr(
+                PERSONAL_PVP_ENABLED_KEY, this.server.getGameRules().get(GameRules.PVP))
+            : null;
     this.personalKeepInventoryEnabled =
-        input.getBooleanOr(PERSONAL_KEEP_INVENTORY_ENABLED_KEY, false);
+        input.contains(PERSONAL_KEEP_INVENTORY_ENABLED_KEY)
+            ? input.getBooleanOr(
+                PERSONAL_KEEP_INVENTORY_ENABLED_KEY,
+                this.server.getGameRules().get(GameRules.KEEP_INVENTORY))
+            : null;
   }
 
   @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
   private void writePersonalData(@NotNull ValueOutput output, @NotNull CallbackInfo ci) {
-    output.putBoolean(PERSONAL_PVP_ENABLED_KEY, this.personalPvpEnabled);
-    output.putBoolean(PERSONAL_KEEP_INVENTORY_ENABLED_KEY, this.personalKeepInventoryEnabled);
+    if (this.personalPvpEnabled != null) {
+      output.putBoolean(PERSONAL_PVP_ENABLED_KEY, this.personalPvpEnabled);
+    }
+    if (this.personalKeepInventoryEnabled != null) {
+      output.putBoolean(PERSONAL_KEEP_INVENTORY_ENABLED_KEY, this.personalKeepInventoryEnabled);
+    }
   }
 
   @Override
   public boolean owosmp$personalKeepInventoryEnabled() {
+    return this.personalKeepInventoryEnabled == null
+        ? this.server.getGameRules().get(GameRules.KEEP_INVENTORY)
+        : this.personalKeepInventoryEnabled;
+  }
+
+  @Override
+  public @Nullable Boolean owosmp$personalKeepInventoryEnabledRaw() {
     return this.personalKeepInventoryEnabled;
   }
 
   @Override
   public boolean owosmp$personalPvpEnabled() {
+    return this.personalPvpEnabled == null
+        ? this.server.getGameRules().get(GameRules.PVP)
+        : this.personalPvpEnabled;
+  }
+
+  @Override
+  public @Nullable Boolean owosmp$personalPvpEnabledRaw() {
     return this.personalPvpEnabled;
   }
 
@@ -65,8 +97,8 @@ abstract class ServerPlayerMixin implements PersonalBehaviorProxy {
   private void copyPersonalData(
       @NotNull ServerPlayer oldPlayer, boolean restoreAll, @NotNull CallbackInfo ci) {
     if (oldPlayer instanceof PersonalBehaviorProxy old) {
-      this.personalPvpEnabled = old.owosmp$personalPvpEnabled();
-      this.personalKeepInventoryEnabled = old.owosmp$personalKeepInventoryEnabled();
+      this.personalPvpEnabled = old.owosmp$personalPvpEnabledRaw();
+      this.personalKeepInventoryEnabled = old.owosmp$personalKeepInventoryEnabledRaw();
     }
   }
 
