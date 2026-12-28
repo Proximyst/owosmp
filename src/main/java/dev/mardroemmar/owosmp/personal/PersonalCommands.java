@@ -7,6 +7,7 @@ import dev.mardroemmar.owosmp.gamerule.GameRules;
 import java.util.Collection;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.GameProfileArgument;
@@ -82,7 +83,7 @@ public class PersonalCommands {
   private @NotNull ArgumentBuilder<CommandSourceStack, ?> statusCommand(
       @NotNull PersonalSetting setting) {
     return Commands.literal("status")
-        .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
+        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS))
         .then(
             Commands.argument("players", GameProfileArgument.gameProfile())
                 .executes(
@@ -122,7 +123,7 @@ public class PersonalCommands {
         .executes(context -> this.setOwn(context.getSource(), setting, enabled))
         .then(
             Commands.argument("players", GameProfileArgument.gameProfile())
-                .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS))
                 .executes(
                     context ->
                         this.setPlayers(

@@ -3,8 +3,9 @@ import java.util.UUID
 import net.fabricmc.loom.task.RemapJarTask
 
 plugins {
-    id("net.fabricmc.fabric-loom") version "1.18-SNAPSHOT"
+    id("net.fabricmc.fabric-loom") version "1.20.2"
     id("com.diffplug.spotless") version "8.10.3"
+    java
 }
 
 version = "0.1.0"
@@ -42,9 +43,9 @@ val transitiveInclude = configurations.create("transitiveInclude") {
 }
 
 dependencies {
-    minecraft("com.mojang:minecraft:26.3")
-    implementation("net.fabricmc:fabric-loader:0.19.5")
-    implementation("net.fabricmc.fabric-api:fabric-api:0.161.0+26.3")
+    minecraft("com.mojang:minecraft:26.4.1")
+    implementation("net.fabricmc:fabric-loader:0.20.1")
+    implementation("net.fabricmc.fabric-api:fabric-api:0.170.1+26.4.1")
 
     annotationProcessor("org.immutables:value:2.12.2")
     compileOnly("org.immutables:value-annotations:2.12.2")

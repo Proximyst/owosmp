@@ -28,11 +28,12 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.commands.arguments.GameProfileArgument.Result;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import org.immutables.gson.Gson;
 import org.immutables.value.Value;
@@ -103,7 +104,7 @@ public class AiCommands {
   public void register(@NotNull CommandDispatcher<CommandSourceStack> dispatcher) {
     dispatcher.register(
         Commands.literal("ai")
-            .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
+            .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS))
             .then(this.clear())
             .then(this.reload())
             .then(this.models())
@@ -202,9 +203,7 @@ public class AiCommands {
     return Commands.literal("remove")
         .then(
             Commands.argument("trigger", StringArgumentType.word())
-                .suggests(
-                    (context, builder) ->
-                        SharedSuggestionProvider.suggest(this.modelTriggers(), builder))
+                .suggests((_, builder) -> SuggestionContext.suggest(this.modelTriggers(), builder))
                 .executes(
                     context -> {
                       var trigger =
