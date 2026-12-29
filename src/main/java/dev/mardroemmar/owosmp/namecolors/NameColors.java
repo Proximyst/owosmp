@@ -90,7 +90,8 @@ public final class NameColors {
           () ->
               Component.literal("Changed chat color to ")
                   .append(
-                      Component.literal("#" + HexFormat.of().toHexDigits(color, 6)).withColor(color)),
+                      Component.literal("#" + HexFormat.of().toHexDigits(color, 6))
+                          .withColor(color)),
           false);
     }
     return Command.SINGLE_SUCCESS;

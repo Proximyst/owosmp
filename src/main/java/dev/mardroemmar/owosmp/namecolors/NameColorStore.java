@@ -30,7 +30,8 @@ final class NameColorStore {
     this.colors = read(path);
   }
 
-  @Nullable Integer get(UUID playerId) {
+  @Nullable
+  Integer get(UUID playerId) {
     return this.colors.get(playerId);
   }
 
