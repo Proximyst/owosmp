@@ -205,7 +205,8 @@ public class AiCommands {
             Commands.argument("trigger", StringArgument.word())
                 .suggests(
                     SuggestionProviders.serverOnly(
-                        (_, _, builder) -> SuggestionContext.suggest(this.modelTriggers(), builder)))
+                        (_, _, builder) ->
+                            SuggestionContext.suggest(this.modelTriggers(), builder)))
                 .executes(
                     context -> {
                       var trigger =
