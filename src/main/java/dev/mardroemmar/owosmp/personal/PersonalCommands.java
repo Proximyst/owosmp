@@ -7,11 +7,14 @@ import dev.mardroemmar.owosmp.gamerule.GameRules;
 import java.util.Collection;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.world.level.gamerules.GameRule;
 import org.jetbrains.annotations.NotNull;
@@ -46,14 +49,11 @@ public class PersonalCommands {
       @NotNull String name, @NotNull PersonalSetting setting) {
     return Commands.literal(name)
         .requires(
-            src -> {
-              var lvl = src.getLevel();
-              //noinspection ConstantValue // Ran into an NPE here...
-              if (lvl == null) {
-                return false;
-              }
-              return lvl.getGameRules().get(setting.gameRule());
-            })
+            PermissionPredicates.custom(
+                context ->
+                    context.get(PermissionContext.LEVEL) instanceof ServerLevel level
+                        && level.getGameRules().get(setting.gameRule()),
+                false))
         .then(this.statusCommand(setting))
         .then(this.toggleCommand("enable", setting, true))
         .then(this.toggleCommand("disable", setting, false))

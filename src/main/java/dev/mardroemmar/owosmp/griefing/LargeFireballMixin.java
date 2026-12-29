@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(LargeFireball.class)
 abstract class LargeFireballMixin {
   @WrapOperation(
-      method = "onHit",
+      method = "explode",
       at =
           @At(
               value = "INVOKE",

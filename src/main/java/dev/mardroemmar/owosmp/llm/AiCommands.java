@@ -3,7 +3,6 @@ package dev.mardroemmar.owosmp.llm;
 import com.google.gson.annotations.SerializedName;
 import com.google.gson.reflect.TypeToken;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import dev.mardroemmar.owosmp.GsonHolder;
@@ -33,7 +32,9 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.commands.arguments.GameProfileArgument.Result;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import org.immutables.gson.Gson;
 import org.immutables.value.Value;
@@ -158,16 +159,15 @@ public class AiCommands {
   }
 
   private @NotNull LiteralArgumentBuilder<CommandSourceStack> modelsAdd() {
-    var triggerArg = Commands.argument("trigger", StringArgumentType.word());
-    var modelArg = Commands.argument("model", StringArgumentType.greedyString());
+    var triggerArg = Commands.argument("trigger", StringArgument.word());
+    var modelArg = Commands.argument("model", StringArgument.greedyString());
     return Commands.literal("add")
         .then(
             triggerArg.then(
                 modelArg.executes(
                     context -> {
-                      var trigger =
-                          StringArgumentType.getString(context, triggerArg.getName()).trim();
-                      var model = StringArgumentType.getString(context, modelArg.getName()).trim();
+                      var trigger = StringArgument.getString(context, triggerArg.getName()).trim();
+                      var model = StringArgument.getString(context, modelArg.getName()).trim();
                       if (trigger.endsWith(":") || trigger.endsWith(",")) {
                         context
                             .getSource()
@@ -202,12 +202,14 @@ public class AiCommands {
   private @NotNull LiteralArgumentBuilder<CommandSourceStack> modelsRemove() {
     return Commands.literal("remove")
         .then(
-            Commands.argument("trigger", StringArgumentType.word())
-                .suggests((_, builder) -> SuggestionContext.suggest(this.modelTriggers(), builder))
+            Commands.argument("trigger", StringArgument.word())
+                .suggests(
+                    SuggestionProviders.serverOnly(
+                        (_, _, builder) -> SuggestionContext.suggest(this.modelTriggers(), builder)))
                 .executes(
                     context -> {
                       var trigger =
-                          StringArgumentType.getString(context, "trigger")
+                          StringArgument.getString(context, "trigger")
                               .trim()
                               .toLowerCase(Locale.ROOT);
                       var currentLlm = this.llmConfig(context.getSource());
