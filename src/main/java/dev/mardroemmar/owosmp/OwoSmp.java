@@ -4,6 +4,7 @@ import dev.mardroemmar.owosmp.config.ConfigHelper;
 import dev.mardroemmar.owosmp.gamerule.GameRules;
 import dev.mardroemmar.owosmp.llm.AiCommands;
 import dev.mardroemmar.owosmp.llm.LlmHandler;
+import dev.mardroemmar.owosmp.namecolors.NameColors;
 import dev.mardroemmar.owosmp.personal.PersonalCommands;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -27,6 +28,7 @@ public class OwoSmp implements ModInitializer {
         (dispatcher, _, _) -> {
           aiCommands.register(dispatcher);
           personalCommands.register(dispatcher);
+          NameColors.register(dispatcher);
         });
   }
 }

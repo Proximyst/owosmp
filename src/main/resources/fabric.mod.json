@@ -16,7 +16,8 @@
     "gamerule.mixins.json",
     "griefing.mixins.json",
     "villager.mixins.json",
-    "personal.mixins.json"
+    "personal.mixins.json",
+    "namecolors.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=0.20.1",
